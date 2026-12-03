@@ -1,4 +1,5 @@
 ﻿using System.Text;
+using AdventOfCodeShared;
 
 int GetProgramDistance(string program)
 {
@@ -44,19 +45,19 @@ string GetLongestProgramWithInstructions(string program)
 	return builder.ToString();
 }
 
-void SolutionOne(string input)
+int SolvePuzzleOne(string input)
 {
 	var distance = GetProgramDistance(input);
-	Console.WriteLine($"The solution of puzzle one is: {distance}");
+	return distance;
 }
 
-void SolutionTwo(string input)
+int SolvePuzzleTwo(string input)
 {
 	var longestProgram = GetLongestProgramWithInstructions(input);
 	var longestDistance = GetProgramDistance(longestProgram);
-	Console.WriteLine($"The solution of puzzle two is: {longestDistance}");
+	return longestDistance;
 }
 
-var inputFile = (await File.ReadAllTextAsync("input.txt")).Trim();
-SolutionOne(inputFile);
-SolutionTwo(inputFile);
+var inputFile = await AdventOfCode.GetInputAsync();
+AdventOfCode.FirstSolution(SolvePuzzleOne(inputFile));
+AdventOfCode.SecondSolution(SolvePuzzleTwo(inputFile));
