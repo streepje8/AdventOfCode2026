@@ -1,0 +1,8 @@
+<Project>
+    
+    <ItemGroup>
+        <None Update="input.txt" CopyToOutputDirectory="Always" />
+        <UpToDateCheckInput Include="input.txt" Condition="Exists('input.txt')" />
+    </ItemGroup>
+
+</Project>

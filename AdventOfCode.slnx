@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="AdventOfCode-1/AdventOfCode-1.csproj" />
+  <Project Path="AdventOfCode-2/AdventOfCode-2.csproj" />
+  <Project Path="AdventOfCode-3/AdventOfCode-3.csproj" />
+</Solution>
