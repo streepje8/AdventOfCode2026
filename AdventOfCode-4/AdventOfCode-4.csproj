@@ -7,9 +7,5 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
     </PropertyGroup>
-
-    <ItemGroup>
-      <ProjectReference Include="..\AdventOfCodeShared\AdventOfCodeShared.csproj" />
-    </ItemGroup>
-
+    
 </Project>
