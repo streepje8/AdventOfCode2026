@@ -5,4 +5,5 @@
     <Project Path="AdventOfCode-3/AdventOfCode-3.csproj" />
     <Project Path="AdventOfCode-4/AdventOfCode-4.csproj" />
     <Project Path="AdventOfCode-5/AdventOfCode-5.csproj" />
+    <Project Path="AdventOfCode-6/AdventOfCode-6.csproj" />
 </Solution>

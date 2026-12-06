@@ -90,7 +90,7 @@ int ExecuteProgram(string source, IEnumerable<Instruction> program)
 	var state = 0;
 	var stringToState = (ReadOnlySpan<char> str) =>
 	{
-		if (str.Length > 4) return;
+		if (limit_inputs_to_four_digits && str.Length > 4) return;
 		state = int.Parse(str.ToString(), CultureInfo.InvariantCulture);
 	};
 	var stateAsString = () => (ReadOnlySpan<char>)state.ToString(CultureInfo.InvariantCulture);
@@ -120,7 +120,7 @@ int ExecuteProgram(string source, IEnumerable<Instruction> program)
 			{
 				var multiplier = parseLitToInt(multiplyExpression.Literal);
 				var result = state * multiplier;
-				if (result < 10000) state = result;
+				if (!(limit_inputs_to_four_digits && result > 9999)) state = result;
 				continue;
 			}
 			case LiteralExpression literalExpression:
