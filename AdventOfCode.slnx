@@ -1,5 +1,6 @@
 <Solution>
     <Project Path="AdventOfCode-7/AdventOfCode-7.csproj" />
+    <Project Path="AdventOfCode-8/AdventOfCode-8.csproj" />
     <Project Path="AdventOfCodeShared/AdventOfCodeShared.csproj" />
     <Project Path="AdventOfCode-1/AdventOfCode-1.csproj" />
     <Project Path="AdventOfCode-2/AdventOfCode-2.csproj" />
