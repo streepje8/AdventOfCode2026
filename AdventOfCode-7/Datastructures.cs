@@ -1,5 +1,205 @@
 ﻿using System.Collections.Immutable;
+using System.Diagnostics;
 using System.Globalization;
+
+[DebuggerDisplay("Variable(Identifier = {Identifier}, Resolved = {Resolved}, Value = {Value})")]
+public class Variable : IEquatable<Variable>
+{
+	public string Identifier { get; }
+	public bool Resolved { get; private set; } = false;
+	public float Value { get; private set; } = 0;
+	
+	public Variable(string identifier)
+	{
+		Identifier = identifier;
+	}
+	
+	public void Resolve(float value)
+	{
+		Value = value;
+		Resolved = true;
+	}
+
+	public bool Equals(Variable? other)
+	{
+		if (other is null) return false;
+		if (ReferenceEquals(this, other)) return true;
+		return Identifier == other.Identifier;
+	}
+
+	public override bool Equals(object? obj)
+	{
+		if (obj is null) return false;
+		if (ReferenceEquals(this, obj)) return true;
+		if (obj.GetType() != GetType()) return false;
+		return Equals((Variable)obj);
+	}
+
+	public override int GetHashCode()
+	{
+		return Identifier.GetHashCode();
+	}
+
+	public static bool operator ==(Variable? left, Variable? right)
+	{
+		return Equals(left, right);
+	}
+
+	public static bool operator !=(Variable? left, Variable? right)
+	{
+		return !Equals(left, right);
+	}
+}
+
+[DebuggerDisplay("Term(Variable = {Variable.Identifier}, Factor = {Factor})")]
+public class Term
+{
+	public Variable Variable { get; }
+	public float Factor { get; }
+	public Term(Variable variable, float factor)
+	{
+		Variable = variable;
+		Factor = factor;
+	}
+}
+
+[DebuggerDisplay("Expression(Terms = {Terms.Count}, Constant = {Constant})")]
+public class Expression
+{
+	private const float Epsilon = 1e-5f;
+
+	//term1 + term2 + term3 etc = constant
+	public List<Term> Terms { get; } = new List<Term>();
+	public float Constant { get; private set; }
+
+	public Expression(float constant, params Term[] terms)
+	{
+		Constant = constant;
+		foreach (var term in terms) AddTerm(term.Variable, term.Factor);
+	}
+
+	public bool TrySolve()
+	{
+		for (var i = Terms.Count - 1; i >= 0; i--)
+		{
+			var term = Terms[i];
+			if (!term.Variable.Resolved) continue;
+			Constant -= term.Factor * term.Variable.Value;
+			Terms.RemoveAt(i);
+		}
+
+		if (Terms.Count == 0) return true;
+		if (Terms.Count > 1) return false;
+
+		Terms[0].Variable.Resolve(Constant / Terms[0].Factor);
+		Terms.Clear();
+		return true;
+	}
+
+	public bool TryGetFactor(Variable variable, out float factor)
+	{
+		foreach (var term in Terms)
+		{
+			if (term.Variable != variable) continue;
+			factor = term.Factor;
+			return true;
+		}
+		factor = 0;
+		return false;
+	}
+
+	public Expression Substitute(Expression pivot, Variable variable)
+	{
+		TryGetFactor(variable, out var factor);
+		pivot.TryGetFactor(variable, out var pivotFactor);
+		var scale = -factor / pivotFactor;
+
+		var result = new Expression(Constant + scale * pivot.Constant);
+		foreach (var term in Terms)
+		{
+			if (term.Variable != variable) result.AddTerm(term.Variable, term.Factor);
+		}
+		foreach (var term in pivot.Terms)
+		{
+			if (term.Variable != variable) result.AddTerm(term.Variable, scale * term.Factor);
+		}
+		return result;
+	}
+
+	private void AddTerm(Variable variable, float factor)
+	{
+		for (var i = 0; i < Terms.Count; i++)
+		{
+			if (Terms[i].Variable != variable) continue;
+			factor += Terms[i].Factor;
+			Terms.RemoveAt(i);
+			break;
+		}
+		if (Math.Abs(factor) > Epsilon) Terms.Add(new Term(variable, factor));
+	}
+}
+
+public class LinearSolver
+{
+	public Dictionary<string, Variable> Variables { get; } = new Dictionary<string, Variable>();
+	public List<Expression> Expressions { get; } = new List<Expression>();
+	public List<Expression> Eliminated { get; } = new List<Expression>();
+
+	public void AddExpression(Expression expression) => Expressions.Add(expression);
+	public Variable GetVariable(string identifier)
+	{
+		if (Variables.TryGetValue(identifier, out var variable)) return variable;
+		variable = new Variable(identifier);
+		Variables.Add(identifier, variable);
+		return variable;
+	}
+
+	public void Solve()
+	{
+		var startExpressions = Expressions.Count;
+		while (Expressions.Count + Eliminated.Count > 0)
+		{
+			var expressionsProgress = SolvePass(Expressions);
+			var eliminatedProgress = SolvePass(Eliminated);
+			if (expressionsProgress || eliminatedProgress) continue;
+			if (!TryEliminate()) break;
+		}
+	}
+
+	private static bool SolvePass(List<Expression> expressions)
+	{
+		var remainingExpressions = expressions.Count;
+		for (var i = expressions.Count - 1; i >= 0; i--)
+		{
+			if (expressions[i].TrySolve()) expressions.RemoveAt(i);
+		}
+		return expressions.Count != remainingExpressions;
+	}
+
+	private bool TryEliminate()
+	{
+		if (Expressions.Count == 0) return false;
+
+		var pivot = Expressions[0];
+		foreach (var expression in Expressions)
+		{
+			if (expression.Terms.Count < pivot.Terms.Count) pivot = expression;
+		}
+		var variable = pivot.Terms[0].Variable;
+
+		Expressions.Remove(pivot);
+		Eliminated.Add(pivot);
+
+		for (var i = Expressions.Count - 1; i >= 0; i--)
+		{
+			if (!Expressions[i].TryGetFactor(variable, out _)) continue;
+			var substituted = Expressions[i].Substitute(pivot, variable);
+			Expressions.RemoveAt(i);
+			Expressions.Add(substituted);
+		}
+		return true;
+	}
+}
 
 public abstract class Node
 {

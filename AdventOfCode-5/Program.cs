@@ -1,10 +1,6 @@
-﻿using System.Collections;
-using System.Collections.Concurrent;
-using System.Collections.Immutable;
+﻿using System.Collections.Immutable;
 using System.Data;
 using System.Globalization;
-using System.Numerics;
-using System.Runtime.InteropServices.JavaScript;
 using AdventOfCodeShared;
 
 var limit_inputs_to_four_digits = false;
